@@ -30,7 +30,7 @@ const Navbar: React.FC = () => {
 
   // Project dropdown items
   const projectItems = [
-    { path: 'https://parklandgo.netlify.app', label: 'ParklandGo', external: true },
+    { path: 'https://parkland-navigation.vercel.app/', label: 'ParklandGo', external: true },
     { path: 'https://mart305.itch.io/incursion', label: 'Incursion', external: true },
     { path: '/snake-game', label: 'Snake Game' },
     { path: '/pathfinding', label: 'Pathfinding' },

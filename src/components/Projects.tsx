@@ -15,7 +15,7 @@ const Projects: React.FC = () => {
       title: "ParklandGo - Indoor Navigation",
       description: "React Native indoor navigation app with GeoJSON mapping system and A* pathfinding algorithms. Converts CAD floor plans into coordinate-aligned digital maps for hospital navigation.",
       tech: ["React Native", "TypeScript", "GeoJSON", "A* Algorithm"],
-      link: "https://parklandgo.netlify.app",
+      link: "https://parkland-navigation.vercel.app/",
       external: true,
       image: "/projects/parklandgo.png",
       color: "from-blue-500 to-cyan-500"
