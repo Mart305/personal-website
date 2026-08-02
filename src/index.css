@@ -31,21 +31,59 @@
   }
 
   .card {
-    @apply bg-panel border border-edge rounded-xl transition-colors duration-300 hover:border-gray-700;
+    @apply relative bg-panel border border-edge rounded-xl transition-all duration-300;
+  }
+  .card:hover {
+    @apply border-accent/30;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.08), 0 8px 32px -12px rgba(52, 211, 153, 0.18);
   }
 
   .chip {
-    @apply px-2.5 py-0.5 rounded-md bg-white/5 border border-edge font-mono text-xs text-mist;
+    @apply px-2.5 py-0.5 rounded-md bg-white/5 border border-edge font-mono text-xs text-mist
+      transition-colors duration-200;
   }
 
   .btn-accent {
     @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-ink font-semibold text-sm
       transition-all duration-300 hover:bg-emerald-300 hover:-translate-y-0.5;
+    box-shadow: 0 0 20px -4px rgba(52, 211, 153, 0.45);
+  }
+  .btn-accent:hover {
+    box-shadow: 0 0 32px -4px rgba(52, 211, 153, 0.6);
   }
 
   .btn-outline {
     @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-700 text-gray-200 font-medium text-sm
       transition-all duration-300 hover:border-accent hover:text-accent hover:-translate-y-0.5;
+  }
+  .btn-outline:hover {
+    box-shadow: 0 0 24px -8px rgba(52, 211, 153, 0.4);
+  }
+}
+
+/* Faint blueprint grid, faded out radially so it only reads near the top */
+.hero-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 75%);
+}
+
+/* Terminal cursor */
+.cursor-blink {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: #34d399;
+  animation: cursor-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes cursor-blink {
+  to {
+    visibility: hidden;
   }
 }
 

@@ -46,19 +46,42 @@ const ExternalIcon = () => (
 
 const Home: React.FC = () => {
   return (
-    <div className="min-h-screen bg-ink">
+    <div className="min-h-screen bg-ink relative">
+      {/* Ambient color washes — plain radial gradients, cheap to paint on mobile */}
+      <div
+        className="pointer-events-none fixed -top-40 -right-40 w-[42rem] h-[42rem] z-0"
+        style={{ background: 'radial-gradient(circle, rgba(52, 211, 153, 0.13), transparent 65%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none fixed -bottom-56 -left-56 w-[46rem] h-[46rem] z-0"
+        style={{ background: 'radial-gradient(circle, rgba(99, 102, 241, 0.11), transparent 65%)' }}
+        aria-hidden="true"
+      />
+
       <Navbar />
 
-      <div className="max-w-site mx-auto px-5 sm:px-8">
+      <div className="relative z-10 max-w-site mx-auto px-5 sm:px-8">
         {/* ===== Hero ===== */}
-        <section className="min-h-[88svh] flex flex-col justify-center pt-24 pb-12">
-          <motion.div variants={stagger} initial="hidden" animate="visible">
+        <section className="relative min-h-[88svh] flex flex-col justify-center pt-24 pb-12">
+          <div className="hero-grid absolute -inset-x-8 top-0 h-full pointer-events-none" aria-hidden="true" />
+          <motion.div variants={stagger} initial="hidden" animate="visible" className="relative">
+            <motion.div variants={fadeUp} className="mb-6">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-accent/30 bg-accent-dim font-mono text-xs text-accent">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+                </span>
+                open to internships &amp; new-grad roles
+              </span>
+            </motion.div>
             <motion.p variants={fadeUp} className="font-mono text-sm text-mist mb-5">
               <span className="text-accent">~</span>/martin-rivera <span className="text-gray-600">$</span> whoami
+              <span className="cursor-blink" aria-hidden="true" />
             </motion.p>
             <motion.h1
               variants={fadeUp}
-              className="text-5xl md:text-7xl font-extrabold tracking-tight text-white mb-6"
+              className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 bg-gradient-to-br from-white via-white to-gray-500 bg-clip-text text-transparent"
             >
               Martin Rivera<span className="text-accent">.</span>
             </motion.h1>
@@ -86,17 +109,42 @@ const Home: React.FC = () => {
               </a>
             </motion.div>
           </motion.div>
+
+          <motion.a
+            href="#about"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.4, duration: 0.8 }}
+            className="absolute bottom-8 left-1/2 -translate-x-1/2 text-mist hover:text-accent transition-colors"
+            aria-label="Scroll to about section"
+          >
+            <motion.svg
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </motion.svg>
+          </motion.a>
         </section>
 
         {/* ===== About / Skills ===== */}
         <Section id="about" label="about" title="A quick read">
           <div className="grid md:grid-cols-[240px_1fr] gap-10 items-start">
             <motion.div variants={fadeUp} className="relative w-56">
-              <div className="absolute -inset-2 rounded-2xl bg-accent/10 blur-lg" aria-hidden="true" />
+              <div
+                className="absolute -inset-3 rounded-2xl"
+                style={{ background: 'radial-gradient(circle, rgba(52, 211, 153, 0.25), transparent 70%)' }}
+                aria-hidden="true"
+              />
               <img
                 src="/headshot.jpg"
                 alt="Martin Rivera"
-                className="relative w-56 h-56 object-cover rounded-2xl border border-edge"
+                className="relative w-56 h-56 object-cover rounded-2xl border border-accent/20"
               />
             </motion.div>
             <div>
@@ -127,10 +175,14 @@ const Home: React.FC = () => {
 
         {/* ===== Experience ===== */}
         <Section id="experience" label="experience" title="Where I've worked">
-          <div className="relative border-l border-edge ml-2 space-y-10">
+          <div className="relative border-l border-accent/20 ml-2 space-y-10">
             {experience.map((job) => (
               <motion.article key={job.role + job.period} variants={fadeUp} className="relative pl-8">
-                <span className="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-accent" aria-hidden="true" />
+                <span
+                  className="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-accent"
+                  style={{ boxShadow: '0 0 12px rgba(52, 211, 153, 0.8)' }}
+                  aria-hidden="true"
+                />
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
                   <h3 className="text-lg font-semibold text-white">{job.role}</h3>
                   <span className="font-mono text-xs text-mist">{job.period}</span>
@@ -154,23 +206,24 @@ const Home: React.FC = () => {
         {/* ===== Projects ===== */}
         <Section id="projects" label="projects" title="Things I've built">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-14">
-            {projects.map((p) => (
+            {projects.map((p, i) => (
               <motion.a
                 key={p.title}
                 variants={fadeUp}
                 href={p.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="card group p-6 flex flex-col hover:-translate-y-1 transition-transform duration-300"
+                className="card group p-6 flex flex-col hover:-translate-y-1"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold text-white group-hover:text-accent transition-colors">
-                    {p.title}
-                  </h3>
+                  <span className="font-mono text-xs text-accent/50">0{i + 1}</span>
                   <span className="text-mist group-hover:text-accent transition-colors">
                     <ExternalIcon />
                   </span>
                 </div>
+                <h3 className="text-lg font-semibold text-white group-hover:text-accent transition-colors mb-2">
+                  {p.title}
+                </h3>
                 <p className="text-mist text-sm leading-relaxed flex-grow mb-4">{p.description}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {p.tech.map((t) => (
@@ -191,7 +244,7 @@ const Home: React.FC = () => {
               <motion.div key={d.path} variants={fadeUp}>
                 <Link
                   to={d.path}
-                  className="card group p-5 flex flex-col h-full hover:-translate-y-1 transition-transform duration-300"
+                  className="card group p-5 flex flex-col h-full hover:-translate-y-1"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="w-2 h-2 rounded-full bg-accent animate-pulse" aria-hidden="true" />
@@ -238,25 +291,40 @@ const Home: React.FC = () => {
 
         {/* ===== Contact ===== */}
         <Section id="contact" label="contact" title="Get in touch">
-          <motion.p variants={fadeUp} className="text-mist max-w-xl mb-8 leading-relaxed">
-            I'm open to software engineering internships and new-grad roles. The fastest way to
-            reach me is email — I usually reply within a day.
-          </motion.p>
-          <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mb-20">
-            <a href={`mailto:${links.email}`} className="btn-accent">
-              {links.email}
-            </a>
-            <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="btn-outline">
-              LinkedIn
-            </a>
-            <a href={links.github} target="_blank" rel="noopener noreferrer" className="btn-outline">
-              GitHub
-            </a>
+          <motion.div
+            variants={fadeUp}
+            className="relative overflow-hidden rounded-2xl border border-accent/20 bg-panel p-8 md:p-12 mb-20"
+          >
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 70% 90% at 85% 10%, rgba(52, 211, 153, 0.12), transparent 60%)',
+              }}
+              aria-hidden="true"
+            />
+            <div className="relative">
+              <p className="text-mist max-w-xl mb-8 leading-relaxed">
+                I'm open to software engineering internships and new-grad roles. The fastest way to
+                reach me is email — I usually reply within a day.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a href={`mailto:${links.email}`} className="btn-accent">
+                  {links.email}
+                </a>
+                <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                  LinkedIn
+                </a>
+                <a href={links.github} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                  GitHub
+                </a>
+              </div>
+            </div>
           </motion.div>
         </Section>
       </div>
 
-      <footer className="border-t border-edge py-8">
+      <footer className="relative z-10 border-t border-edge py-8">
         <div className="max-w-site mx-auto px-5 sm:px-8 flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs text-gray-500">
             © {new Date().getFullYear()} Martin Rivera — built with React, TypeScript &amp; Tailwind
