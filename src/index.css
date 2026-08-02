@@ -1,46 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-background text-text;
+  html {
+    scroll-behavior: smooth;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-bold;
+
+  body {
+    @apply bg-ink text-gray-200 font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/30 text-white;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-accent outline-offset-2;
   }
 }
 
 @layer components {
-  .container {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  /* Section label like a code comment */
+  .section-label {
+    @apply font-mono text-sm text-accent tracking-wide;
   }
-  .btn {
-    @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200;
+  .section-label::before {
+    content: '// ';
+    @apply text-gray-600;
   }
-  .btn-primary {
-    @apply bg-primary text-white hover:bg-secondary;
-  }
-  .section {
-    @apply py-16 md:py-24;
-  }
+
   .card {
-    @apply bg-white rounded-xl shadow-lg p-6;
+    @apply bg-panel border border-edge rounded-xl transition-colors duration-300 hover:border-gray-700;
+  }
+
+  .chip {
+    @apply px-2.5 py-0.5 rounded-md bg-white/5 border border-edge font-mono text-xs text-mist;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-ink font-semibold text-sm
+      transition-all duration-300 hover:bg-emerald-300 hover:-translate-y-0.5;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-700 text-gray-200 font-medium text-sm
+      transition-all duration-300 hover:border-accent hover:text-accent hover:-translate-y-0.5;
   }
 }
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Thin custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
 }
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+::-webkit-scrollbar-track {
+  background: #0a0b0d;
+}
+::-webkit-scrollbar-thumb {
+  background: #23262d;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #34d399;
 }

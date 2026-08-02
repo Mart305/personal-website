@@ -1,22 +1,26 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-  ],
+export default {
+  content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        primary: '#2563eb',
-        secondary: '#1e40af',
-        accent: '#3b82f6',
-        background: '#f8fafc',
-        text: '#0f172a',
+        ink: '#0a0b0d',
+        panel: '#101216',
+        edge: 'rgba(255, 255, 255, 0.08)',
+        mist: '#9ba3b0',
+        accent: {
+          DEFAULT: '#34d399',
+          dim: 'rgba(52, 211, 153, 0.12)',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        heading: ['Poppins', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+      },
+      maxWidth: {
+        site: '72rem',
       },
     },
   },
   plugins: [],
-}
+};
