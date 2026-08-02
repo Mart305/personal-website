@@ -1,267 +1,242 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-interface File {
+interface VirtualFile {
   name: string;
   type: 'text' | 'image';
   content: string;
   size: number;
-  isPasswordProtected?: boolean;
 }
 
-interface Directory {
-  [key: string]: File;
-}
+type FileSystem = Record<string, VirtualFile>;
+
+const HELP_LINES = [
+  'Available commands:',
+  '  touch <name> <text|image>   create a new file',
+  '  cat <name>                  display file content',
+  '  cat <name> <content>        write content to a file',
+  '  ls                          list all files',
+  '  rm <name>                   remove a file',
+  '  cp <src> <dest>             copy a file',
+  '  clear                       clear the terminal',
+  '  help                        show this message',
+];
 
 const MockOSVisualizer: React.FC = () => {
-  const [fileSystem, setFileSystem] = useState<Directory>({});
-  const [currentCommand, setCurrentCommand] = useState('');
-  const [output, setOutput] = useState<string[]>([]);
-  const [password, setPassword] = useState('');
+  const [fs, setFs] = useState<FileSystem>({});
+  const [command, setCommand] = useState('');
+  const [output, setOutput] = useState<string[]>([
+    'Mock OS v2.0 — a tiny in-memory file system.',
+    "Type 'help' to see what it can do.",
+    '',
+  ]);
+  const outputRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const executeCommand = (command: string) => {
-    const parts = command.trim().split(' ');
-    const cmd = parts[0].toLowerCase();
-    const args = parts.slice(1);
+  useEffect(() => {
+    outputRef.current?.scrollTo(0, outputRef.current.scrollHeight);
+  }, [output]);
 
-    switch (cmd) {
-      case 'touch':
-        if (args.length < 2) {
-          addOutput('Usage: touch <filename> <type>');
-          return;
-        }
-        const [filename, type] = args;
-        if (type !== 'text' && type !== 'image') {
-          addOutput('Error: type must be text or image');
-          return;
-        }
-        createFile(filename, type);
-        break;
+  const run = (input: string) => {
+    const lines: string[] = [`$ ${input}`];
+    const print = (...ls: string[]) => lines.push(...ls);
+    const [cmd, ...args] = input.trim().split(/\s+/);
 
-      case 'cat':
-        if (args.length < 1) {
-          addOutput('Usage: cat <filename> [content]');
-          return;
-        }
-        if (args.length === 1) {
-          displayFile(args[0]);
-        } else {
-          writeToFile(args[0], args.slice(1).join(' '));
-        }
-        break;
-
-      case 'ls':
-        listFiles();
-        break;
-
-      case 'rm':
-        if (args.length !== 1) {
-          addOutput('Usage: rm <filename>');
-          return;
-        }
-        removeFile(args[0]);
-        break;
-
-      case 'cp':
-        if (args.length !== 2) {
-          addOutput('Usage: cp <source> <destination>');
-          return;
-        }
-        copyFile(args[0], args[1]);
-        break;
-
+    switch (cmd.toLowerCase()) {
       case 'help':
-        showHelp();
+        print(...HELP_LINES);
         break;
+
+      case 'touch': {
+        const [name, type] = args;
+        if (!name || (type !== 'text' && type !== 'image')) {
+          print('Usage: touch <name> <text|image>');
+          break;
+        }
+        if (fs[name]) {
+          print(`touch: file '${name}' already exists`);
+          break;
+        }
+        setFs((prev) => ({ ...prev, [name]: { name, type, content: '', size: 0 } }));
+        print(`Created ${type} file: ${name}`);
+        break;
+      }
+
+      case 'cat': {
+        const [name, ...rest] = args;
+        if (!name) {
+          print('Usage: cat <name> [content]');
+          break;
+        }
+        const file = fs[name];
+        if (!file) {
+          print(`cat: ${name}: no such file`);
+          break;
+        }
+        if (rest.length === 0) {
+          print(`${name} (${file.type}, ${file.size} bytes)`);
+          if (!file.content) {
+            print('(empty)');
+          } else if (file.type === 'image') {
+            // Render as a square-ish pixel grid; pad the last row if needed
+            const side = Math.max(1, Math.ceil(Math.sqrt(file.content.length)));
+            for (let i = 0; i < file.content.length; i += side) {
+              print(file.content.slice(i, i + side).split('').join(' '));
+            }
+          } else {
+            print(file.content);
+          }
+        } else {
+          const content = rest.join(' ');
+          if (file.type === 'image' && !/^[0-9X]+$/.test(content)) {
+            print('cat: image files accept digits and X only (pixel data)');
+            break;
+          }
+          setFs((prev) => ({ ...prev, [name]: { ...prev[name], content, size: content.length } }));
+          print(`Wrote ${content.length} bytes to ${name}`);
+        }
+        break;
+      }
+
+      case 'ls': {
+        const files = Object.values(fs);
+        if (files.length === 0) {
+          print('(no files)');
+          break;
+        }
+        files.forEach((f) => print(`${f.name.padEnd(20)} ${f.type.padEnd(6)} ${f.size} bytes`));
+        break;
+      }
+
+      case 'rm': {
+        const [name] = args;
+        if (!name) {
+          print('Usage: rm <name>');
+          break;
+        }
+        if (!fs[name]) {
+          print(`rm: ${name}: no such file`);
+          break;
+        }
+        setFs((prev) => {
+          const next = { ...prev };
+          delete next[name];
+          return next;
+        });
+        print(`Removed: ${name}`);
+        break;
+      }
+
+      case 'cp': {
+        const [src, dest] = args;
+        if (!src || !dest) {
+          print('Usage: cp <src> <dest>');
+          break;
+        }
+        if (!fs[src]) {
+          print(`cp: ${src}: no such file`);
+          break;
+        }
+        if (fs[dest]) {
+          print(`cp: ${dest}: already exists`);
+          break;
+        }
+        setFs((prev) => ({ ...prev, [dest]: { ...prev[src], name: dest } }));
+        print(`Copied ${src} -> ${dest}`);
+        break;
+      }
+
+      case 'clear':
+        setOutput([]);
+        return;
 
       default:
-        addOutput(`Unknown command: ${cmd}`);
-    }
-  };
-
-  const createFile = (name: string, type: 'text' | 'image') => {
-    if (fileSystem[name]) {
-      addOutput(`Error: File ${name} already exists`);
-      return;
-    }
-    setFileSystem(prev => ({
-      ...prev,
-      [name]: {
-        name,
-        type,
-        content: '',
-        size: 0,
-        isPasswordProtected: false
-      }
-    }));
-    addOutput(`Created ${type} file: ${name}`);
-  };
-
-  const writeToFile = (name: string, content: string) => {
-    if (!fileSystem[name]) {
-      addOutput(`Error: File ${name} does not exist`);
-      return;
-    }
-    
-    const file = fileSystem[name];
-    if (file.isPasswordProtected && !password) {
-      addOutput('Error: File is password protected');
-      return;
+        print(`Unknown command: ${cmd}. Type 'help' for options.`);
     }
 
-    if (file.type === 'image') {
-      // Validate image content (should be numbers and X)
-      if (!/^[0-9X]+$/.test(content)) {
-        addOutput('Error: Invalid image content. Use numbers and X only');
-        return;
-      }
-    }
-
-    setFileSystem(prev => ({
-      ...prev,
-      [name]: {
-        ...prev[name],
-        content,
-        size: content.length
-      }
-    }));
-    addOutput(`Updated file: ${name}`);
-  };
-
-  const displayFile = (name: string) => {
-    if (!fileSystem[name]) {
-      addOutput(`Error: File ${name} does not exist`);
-      return;
-    }
-
-    const file = fileSystem[name];
-    if (file.isPasswordProtected && !password) {
-      addOutput('Error: File is password protected');
-      return;
-    }
-
-    if (file.type === 'image') {
-      // Display image content in a grid
-      const size = Math.sqrt(file.content.length);
-      let display = '';
-      for (let i = 0; i < file.content.length; i += size) {
-        display += file.content.slice(i, i + size) + '\n';
-      }
-      addOutput(`File: ${name} (${file.type})`);
-      addOutput(display);
-    } else {
-      addOutput(`File: ${name} (${file.type})`);
-      addOutput(file.content || '(empty)');
-    }
-  };
-
-  const listFiles = () => {
-    const files = Object.values(fileSystem);
-    if (files.length === 0) {
-      addOutput('No files in the system');
-      return;
-    }
-    
-    addOutput('Files:');
-    files.forEach(file => {
-      addOutput(`${file.name} (${file.type}, ${file.size} bytes)${file.isPasswordProtected ? ' 🔒' : ''}`);
-    });
-  };
-
-  const removeFile = (name: string) => {
-    if (!fileSystem[name]) {
-      addOutput(`Error: File ${name} does not exist`);
-      return;
-    }
-
-    const newFileSystem = { ...fileSystem };
-    delete newFileSystem[name];
-    setFileSystem(newFileSystem);
-    addOutput(`Removed file: ${name}`);
-  };
-
-  const copyFile = (source: string, dest: string) => {
-    if (!fileSystem[source]) {
-      addOutput(`Error: Source file ${source} does not exist`);
-      return;
-    }
-    if (fileSystem[dest]) {
-      addOutput(`Error: Destination file ${dest} already exists`);
-      return;
-    }
-
-    setFileSystem(prev => ({
-      ...prev,
-      [dest]: {
-        ...prev[source],
-        name: dest
-      }
-    }));
-    addOutput(`Copied ${source} to ${dest}`);
-  };
-
-  const showHelp = () => {
-    addOutput('Available commands:');
-    addOutput('  touch <filename> <type>  - Create a new file (type: text/image)');
-    addOutput('  cat <filename> [content] - Display or update file content');
-    addOutput('  ls                       - List all files');
-    addOutput('  rm <filename>            - Remove a file');
-    addOutput('  cp <source> <dest>       - Copy a file');
-    addOutput('  help                     - Show this help message');
-  };
-
-  const addOutput = (line: string) => {
-    setOutput(prev => [...prev, line]);
+    setOutput((prev) => [...prev, ...lines]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentCommand.trim()) return;
-    
-    addOutput(`> ${currentCommand}`);
-    executeCommand(currentCommand);
-    setCurrentCommand('');
+    if (!command.trim()) return;
+    run(command);
+    setCommand('');
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4">
-      <div className="bg-white rounded-lg shadow-lg p-6">
-        <h2 className="text-2xl font-bold mb-4">Mock OS File System</h2>
-        
-        {/* Command Input */}
-        <form onSubmit={handleSubmit} className="mb-4">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={currentCommand}
-              onChange={(e) => setCurrentCommand(e.target.value)}
-              className="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter command (type 'help' for available commands)"
-            />
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              Execute
-            </button>
-          </div>
-        </form>
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12">
+      <header className="mb-10">
+        <p className="font-mono text-sm text-mist mb-2">
+          <span className="text-accent">~</span>/demos <span className="text-gray-600">$</span> ./mock-os
+        </p>
+        <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">Mock OS File System</h1>
+        <p className="text-mist max-w-2xl">
+          A tiny in-memory file system with text and pixel-grid image files, modeled after an
+          operating systems assignment.
+        </p>
+      </header>
 
-        {/* Terminal Output */}
-        <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm h-96 overflow-y-auto">
+      <div
+        className="bg-panel border border-edge rounded-xl overflow-hidden"
+        onClick={() => inputRef.current?.focus()}
+      >
+        <div className="px-5 py-3 border-b border-edge flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full bg-red-500/70" />
+          <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
+          <span className="w-3 h-3 rounded-full bg-accent/70" />
+          <span className="ml-3 font-mono text-sm text-mist">mock-os — {Object.keys(fs).length} file(s)</span>
+        </div>
+
+        <div
+          ref={outputRef}
+          className="h-[420px] overflow-y-auto p-5 font-mono text-sm text-gray-300 leading-relaxed whitespace-pre-wrap"
+        >
           {output.map((line, i) => (
-            <div key={i} className="whitespace-pre-wrap">{line}</div>
+            <div key={i} className={line.startsWith('$') ? 'text-accent' : undefined}>
+              {line || '\u00A0'}
+            </div>
           ))}
         </div>
 
-        {/* Optional Password Input */}
-        <div className="mt-4">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2 px-5 py-3 border-t border-edge">
+          <span className="font-mono text-sm text-accent shrink-0">$</span>
           <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Enter password for protected files"
+            ref={inputRef}
+            type="text"
+            value={command}
+            onChange={(e) => setCommand(e.target.value)}
+            className="flex-1 bg-transparent font-mono text-sm text-white outline-none placeholder-gray-600"
+            placeholder="try: touch notes text"
+            autoFocus
+            spellCheck={false}
+            autoComplete="off"
           />
+          <button
+            type="submit"
+            className="font-mono text-xs px-3 py-1.5 rounded-md border border-accent/40 text-accent hover:bg-accent-dim transition-colors"
+          >
+            run
+          </button>
+        </form>
+      </div>
+
+      <div className="mt-6 grid sm:grid-cols-2 gap-4">
+        <div className="bg-panel border border-edge rounded-xl p-5">
+          <h2 className="font-mono text-accent text-sm mb-3">Try this</h2>
+          <ol className="space-y-2 font-mono text-xs text-mist">
+            <li>touch notes text</li>
+            <li>cat notes hello world</li>
+            <li>touch pic image</li>
+            <li>cat pic 1X11X11X1</li>
+            <li>cat pic</li>
+          </ol>
+        </div>
+        <div className="bg-panel border border-edge rounded-xl p-5">
+          <h2 className="font-mono text-accent text-sm mb-3">Under the hood</h2>
+          <p className="text-sm text-mist leading-relaxed">
+            Files live in a plain object keyed by name. Image files store pixel data as digits and
+            X characters, rendered as a square grid on read.
+          </p>
         </div>
       </div>
     </div>
