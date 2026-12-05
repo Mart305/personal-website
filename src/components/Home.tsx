@@ -90,9 +90,10 @@ const Home: React.FC = () => {
               <span className="text-white">Washington University in St. Louis</span>.
             </motion.p>
             <motion.p variants={fadeUp} className="text-mist max-w-2xl mb-9 leading-relaxed">
-              I build across web, mobile, and data: most recently a React Native indoor navigation
-              app at Parkland Hospital with GeoJSON mapping and A* routing. Fluent in Spanish and
-              English. Graduating May 2026.
+              I build across web, mobile, and data: most recently freelance client sites, including
+              live booking for a Dallas–Fort Worth detailing business, and before that a React
+              Native indoor navigation app at Parkland Hospital with GeoJSON mapping and A*
+              routing. Fluent in Spanish and English. Graduating May 2026.
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
               <a href={links.resume} target="_blank" rel="noopener noreferrer" className="btn-accent">
@@ -149,11 +150,11 @@ const Home: React.FC = () => {
             </motion.div>
             <div>
               <motion.p variants={fadeUp} className="text-mist leading-relaxed mb-8 max-w-3xl">
-                I'm a computer science student with a finance minor, a former Teaching Assistant
-                Section Lead for WashU's Intro to Computer Science (where I helped coordinate 50+
-                TAs), and a recent software engineering intern at Parkland Hospital in Dallas. I
-                like problems that sit between engineering and people: navigation in confusing
-                buildings, tools that teach, products that ship.
+                I'm a computer science student with a finance minor, a freelance web developer, a
+                former Teaching Assistant Section Lead for WashU's Intro to Computer Science (where
+                I helped coordinate 50+ TAs), and a recent software engineering intern at Parkland
+                Hospital in Dallas. I like problems that sit between engineering and people:
+                navigation in confusing buildings, tools that teach, products that ship.
               </motion.p>
               <div className="grid sm:grid-cols-3 gap-4">
                 {skills.map((group) => (
@@ -206,34 +207,48 @@ const Home: React.FC = () => {
         {/* ===== Projects ===== */}
         <Section id="projects" label="projects" title="Things I've built">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-14">
-            {projects.map((p, i) => (
-              <motion.a
-                key={p.title}
-                variants={fadeUp}
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="card group p-6 flex flex-col hover:-translate-y-1"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-mono text-xs text-accent/50">0{i + 1}</span>
-                  <span className="text-mist group-hover:text-accent transition-colors">
-                    <ExternalIcon />
-                  </span>
-                </div>
-                <h3 className="text-lg font-semibold text-white group-hover:text-accent transition-colors mb-2">
-                  {p.title}
-                </h3>
-                <p className="text-mist text-sm leading-relaxed flex-grow mb-4">{p.description}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {p.tech.map((t) => (
-                    <span key={t} className="chip">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </motion.a>
-            ))}
+            {projects.map((p, i) => {
+              const body = (
+                <>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-mono text-xs text-accent/50">0{i + 1}</span>
+                    {p.href && (
+                      <span className="text-mist group-hover:text-accent transition-colors">
+                        <ExternalIcon />
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-semibold text-white group-hover:text-accent transition-colors mb-2">
+                    {p.title}
+                  </h3>
+                  <p className="text-mist text-sm leading-relaxed flex-grow mb-4">{p.description}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {p.tech.map((t) => (
+                      <span key={t} className="chip">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              );
+              const className = 'card group p-6 flex flex-col hover:-translate-y-1';
+              return p.href ? (
+                <motion.a
+                  key={p.title}
+                  variants={fadeUp}
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={className}
+                >
+                  {body}
+                </motion.a>
+              ) : (
+                <motion.div key={p.title} variants={fadeUp} className={className}>
+                  {body}
+                </motion.div>
+              );
+            })}
           </div>
 
           <motion.p variants={fadeUp} className="section-label mb-6">

@@ -22,6 +22,17 @@ export const skills = [
 
 export const experience = [
   {
+    role: 'Freelance Web Developer',
+    org: 'Self-Employed',
+    location: 'Dallas, TX',
+    period: 'Sep 2025 – Present',
+    points: [
+      'Shipped production websites for clients, including a site for Sarah Vella and New Wavve, a mobile auto detailing business in Dallas–Fort Worth',
+      'Built the New Wavve public site with a before-and-after gallery, package pricing, and online booking that takes a Stripe deposit and holds the appointment on Google Calendar',
+      'Added an owner dashboard so the shop can change prices, hours, services, and gallery photos without a code change',
+    ],
+  },
+  {
     role: 'Software Engineer Intern',
     org: 'Parkland Hospital',
     location: 'Dallas, TX',
@@ -66,7 +77,29 @@ export const experience = [
   },
 ];
 
-export const projects = [
+export type Project = {
+  title: string;
+  description: string;
+  tech: string[];
+  href?: string;
+  external?: boolean;
+};
+
+export const projects: Project[] = [
+  {
+    title: 'Sarah Vella',
+    description:
+      'Freelance client website for Sarah Vella, designed and shipped as a production site.',
+    tech: ['HTML/CSS', 'JavaScript'],
+  },
+  {
+    title: 'New Wave Detail',
+    description:
+      'Site and live booking for New Wavve, a Dallas–Fort Worth mobile detailing business. Before-and-after gallery, package pricing, Stripe deposits, and an owner dashboard for hours and services.',
+    tech: ['JavaScript', 'Netlify', 'Stripe', 'Supabase'],
+    href: 'https://newwavedetail.netlify.app/',
+    external: true,
+  },
   {
     title: 'ParklandGo',
     description:
